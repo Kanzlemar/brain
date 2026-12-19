@@ -23,14 +23,7 @@ def main() -> None:
     while True:
         url = (f"https://api.github.com/repos/tiny-terminal/brain/issues?" +
                f"labels=evolve:cycle&state=open&per_page=100&page={page}")
-        if teeny_cli and os.path.isfile(teeny_cli):
-            try:
-                res = subprocess.run([teeny_cli, "fetch", url], capture_output=True, text=True, check=True)
-                batch = json.loads(res.stdout)
-            except Exception:
-                batch = _fetch_url(url)
-        else:
-            batch = _fetch_url(url)
+        batch = _fetch_url(url)
 
         if not isinstance(batch, list) or not batch:
             break
@@ -76,6 +69,13 @@ def main() -> None:
 
 
 def _fetch_url(url: str) -> list[Any]:
+    if teeny_cli := os.environ.get("TEENY_CLI"):
+        if os.path.isfile(teeny_cli):
+            try:
+                res = subprocess.run([teeny_cli, "fetch"], input=json.dumps({"url": url}), capture_output=True, text=True, check=True)
+                return json.loads(res.stdout)
+            except Exception:
+                pass
     req = urllib.request.Request(url, headers={"User-Agent": "teeny-issue-landed"})
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
