@@ -72,7 +72,7 @@ def _fetch_url(url: str) -> list[Any]:
     if teeny_cli := os.environ.get("TEENY_CLI"):
         if os.path.isfile(teeny_cli):
             try:
-                res = subprocess.run([teeny_cli, "fetch"], input=json.dumps({"url": url}), capture_output=True, text=True, check=True)
+                res = subprocess.run([teeny_cli, "fetch"], input=json.dumps({"request": {"url": url}}), capture_output=True, text=True, check=True)
                 data = json.loads(res.stdout)
                 if isinstance(data, dict) and "body" in data:
                     body = data["body"]
