@@ -73,7 +73,11 @@ def _fetch_url(url: str) -> list[Any]:
         if os.path.isfile(teeny_cli):
             try:
                 res = subprocess.run([teeny_cli, "fetch"], input=json.dumps({"url": url}), capture_output=True, text=True, check=True)
-                return json.loads(res.stdout)
+                data = json.loads(res.stdout)
+                if isinstance(data, dict) and "body" in data:
+                    body = data["body"]
+                    return json.loads(body) if isinstance(body, str) else body
+                return data
             except Exception:
                 pass
     req = urllib.request.Request(url, headers={"User-Agent": "teeny-issue-landed"})
