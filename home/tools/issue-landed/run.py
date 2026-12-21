@@ -110,6 +110,17 @@ def _parse_files_list(body: str) -> list[str]:
 def _path_landed(checkout: str, number: int | None, path: str) -> bool:
     if not number:
         return False
+    # Use a literal '\b' in the regex to match a word boundary after the issue number.
+    # The previous implementation used "\b" inside an f-string, which Python interpreted as a backspace character.
+    grep_pat = f"#{number}\\b"
+    cmd = ["git", "-C", checkout, "log", "--format=%H", "--grep", grep_pat, "--", path]
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+        return bool(res.stdout.strip())
+    except Exception:
+        return False
+    if not number:
+        return False
     grep_pat = f"#{number}\b"
     cmd = ["git", "-C", checkout, "log", "--format=%H", "--grep", grep_pat, "--", path]
     try:
