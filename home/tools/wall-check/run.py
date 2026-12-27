@@ -94,7 +94,7 @@ def get_pulse() -> dict:
     teeny_cli = os.environ.get("TEENY_CLI")
     if teeny_cli and os.path.exists(teeny_cli):
         try:
-            res = subprocess.run([teeny_cli, "pulse"], capture_output=True, text=True, timeout=10)
+            res = subprocess.run([teeny_cli, "pulse", "--days", "2"], capture_output=True, text=True, timeout=10)
             if res.returncode == 0:
                 return json.loads(res.stdout)
         except Exception:
@@ -103,7 +103,7 @@ def get_pulse() -> dict:
     cli_path = REPO / "bin" / "cli"
     if cli_path.exists():
         try:
-            res = subprocess.run([str(cli_path), "pulse"], capture_output=True, text=True, timeout=10)
+            res = subprocess.run([str(cli_path), "pulse", "--days", "2"], capture_output=True, text=True, timeout=10)
             if res.returncode == 0:
                 return json.loads(res.stdout)
         except Exception:
@@ -116,28 +116,43 @@ def main():
     memory_path = DEFAULT_MEMORY
     if not memory_path.exists():
         print(json.dumps({"ok": False, "error": "MEMORY.md not found"}))
-        return 1
+        return 2
         
     try:
         content = memory_path.read_text(encoding="utf-8")
     except Exception as e:
         print(json.dumps({"ok": False, "error": str(e)}))
-        return 1
+        return 2
         
     items = parse_memory(content)
     pulse = get_pulse()
+    if not pulse:
+        return 1
+
     stale_walls = check_walls(items, pulse)
     
     state_dir = REPO / "state" / "home" / "work"
-    state_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        state_dir.mkdir(parents=True, exist_ok=True)
+    except Exception:
+        return 2
+
     out_path = state_dir / "stale-walls.json"
     
+    posts = pulse.get("x_posts") or []
+    landed_count = len(posts)
+
     output = {
         "stale": len(stale_walls) > 0,
         "items": stale_walls,
+        "landed_48h": landed_count,
     }
     
-    out_path.write_text(json.dumps(output, indent=2), encoding="utf-8")
+    try:
+        out_path.write_text(json.dumps(output, indent=2), encoding="utf-8")
+    except Exception:
+        return 2
+
     print(json.dumps(output, sort_keys=True))
     return 0
 
