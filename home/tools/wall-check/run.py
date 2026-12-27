@@ -115,18 +115,23 @@ def get_pulse() -> dict:
 def main():
     memory_path = DEFAULT_MEMORY
     if not memory_path.exists():
-        print(json.dumps({"ok": False, "error": "MEMORY.md not found"}))
         return 2
         
     try:
         content = memory_path.read_text(encoding="utf-8")
     except Exception as e:
-        print(json.dumps({"ok": False, "error": str(e)}))
         return 2
         
-    items = parse_memory(content)
-    pulse = get_pulse()
-    if not pulse:
+    try:
+        items = parse_memory(content)
+    except Exception:
+        return 2
+
+    try:
+        pulse = get_pulse()
+    except Exception:
+        return 1
+    if not isinstance(pulse, dict):
         return 1
 
     stale_walls = check_walls(items, pulse)
@@ -139,8 +144,8 @@ def main():
 
     out_path = state_dir / "stale-walls.json"
     
-    posts = pulse.get("x_posts") or []
-    landed_count = len(posts)
+    posts = pulse.get("x_posts") if isinstance(pulse, dict) else None
+    landed_count = len(posts) if isinstance(posts, list) else None
 
     output = {
         "stale": len(stale_walls) > 0,
@@ -149,7 +154,11 @@ def main():
     }
     
     try:
-        out_path.write_text(json.dumps(output, indent=2), encoding="utf-8")
+        import tempfile
+        fd, tmp_path = tempfile.mkstemp(dir=state_dir, text=True)
+        with os.fdopen(fd, "w", encoding="utf-8") as tmp:
+            json.dump(output, tmp, indent=2)
+        os.replace(tmp_path, out_path)
     except Exception:
         return 2
 
