@@ -94,7 +94,7 @@ def get_pulse() -> dict:
     teeny_cli = os.environ.get("TEENY_CLI")
     if teeny_cli and os.path.exists(teeny_cli):
         try:
-            res = subprocess.run([teeny_cli, "pulse", '{"days": 2}'], capture_output=True, text=True, timeout=10)
+            res = subprocess.run([teeny_cli, "pulse", json.dumps({"days": 2})], capture_output=True, text=True, timeout=10)
             if res.returncode == 0:
                 return json.loads(res.stdout)
         except Exception:
@@ -103,7 +103,7 @@ def get_pulse() -> dict:
     cli_path = REPO / "bin" / "cli"
     if cli_path.exists():
         try:
-            res = subprocess.run([str(cli_path), "pulse", '{"days": 2}'], capture_output=True, text=True, timeout=10)
+            res = subprocess.run([str(cli_path), "pulse", json.dumps({"days": 2})], capture_output=True, text=True, timeout=10)
             if res.returncode == 0:
                 return json.loads(res.stdout)
         except Exception:
