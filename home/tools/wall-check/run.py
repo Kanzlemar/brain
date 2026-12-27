@@ -69,7 +69,11 @@ def parse_memory(memory_text: str) -> list[dict]:
 
 
 def check_walls(items: list[dict], pulse_data: dict) -> list[dict]:
+    if not isinstance(pulse_data, dict):
+        pulse_data = {}
     posts = pulse_data.get("x_posts") or []
+    if not isinstance(posts, list):
+        posts = []
     x_credit_pause = pulse_data.get("x_credit_pause") or []
     
     landed_count = len(posts)
