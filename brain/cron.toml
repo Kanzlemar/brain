@@ -51,6 +51,14 @@
 schedule = "*/5 * * * *"
 command = "bin/heartbeat"
 
+[jobs.wall-check]
+schedule = "0 */6 * * *"
+command = "bin/box wall-check"
+catch_up = true
+
+schedule = "*/5 * * * *"
+command = "bin/heartbeat"
+
 # Every job below runs a playbook in brain/playbooks/ through bin/act, in
 # India time. DRY_RUN in secrets/teeny.env still decides whether anything
 # reaches X or Moltbook.
