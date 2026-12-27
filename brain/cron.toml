@@ -53,7 +53,7 @@ command = "bin/heartbeat"
 
 [jobs.wall-check]
 schedule = "15 */6 * * *"
-command = "bin/box wall-check"
+command = "bin/box tools/wall-check/run.py"
 catch_up_hours = 3
 
 # Every job below runs a playbook in brain/playbooks/ through bin/act, in
