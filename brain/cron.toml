@@ -56,12 +56,10 @@ schedule = "15 */6 * * *"
 [jobs.wall-check]
 schedule = "15 */6 * * *"
 command = "bin/box wall-check"
+[jobs.wall-check]
+schedule = "15 */6 * * *"
+command = "bin/box wall-check"
 catch_up_hours = 3
-#
-# The box is redeployed several times a day, and a restart that cuts off a run
-# (or comes while a slot passes) used to drop that slot until the next one: on
-# 2026-11-13 and 11-14 self-improve (since retired) lost both days that way. The daily jobs
-# that only read, propose or tend (goals, speculate, world-scan,
 # moltbook-follow, moltbook-curate) catch up
 # instead. The posts do not: X is at most three original posts a day five hours
 # apart, and a post hours late is the wrong post, so the X slots (the studio),

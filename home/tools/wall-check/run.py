@@ -59,8 +59,7 @@ def parse_memory(memory_text: str) -> list[dict]:
         nonlocal current_item_lines, current_item_text
         if current_item_text:
             full_text = " ".join(current_item_lines)
-            if "**" in full_text and "m" in full_text:
-                items.append({"line": current_item_lines[0], "text": full_text})
+            items.append({"line": current_item_lines[0], "text": full_text})
         current_item_lines = []
         current_item_text = ""
 
@@ -83,16 +82,11 @@ def parse_memory(memory_text: str) -> list[dict]:
             current_item_text += " " + stripped
         else:
             flush_item()
-            if "**" in line and "m" in line:
+            if line.strip():
                 items.append({"line": line, "text": stripped})
                 
     flush_item()
     return items
-
-
-def check_walls(items: list[dict], pulse_data: dict) -> list[dict]:
-    if not isinstance(pulse_data, dict):
-        pulse_data = {}
     posts = pulse_data.get("x_posts") or []
     if not isinstance(posts, list):
         posts = []
