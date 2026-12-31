@@ -75,16 +75,32 @@ def parse_memory(memory_text: str) -> list[dict]:
             
         if stripped.startswith("-") or stripped.startswith("*") or re.match(r'^\d+\.', stripped):
             flush_item()
-            current_item_lines = [line]
-            current_item_text = stripped
-        elif current_item_lines and (line.startswith(" ") or line.startswith("\t")):
-            current_item_lines.append(line)
-            current_item_text += " " + stripped
-        else:
-            flush_item()
-            if line.strip():
-                items.append({"line": line, "text": stripped})
+    flush_item()
+    return items
+
+
+def check_walls(items: list[dict], pulse_data: dict) -> list[dict]:
+    posts = pulse_data.get("x_posts") or []
+    if not isinstance(posts, list):
+        posts = []
+    x_credit_pause = pulse_data.get("x_credit_pause") or []
+    
+    landed_count = len(posts)
+    pause_rows = len(x_credit_pause) if isinstance(x_credit_pause, list) else int(bool(x_credit_pause))
+    
+    stale = landed_count > 0 and pause_rows == 0
+    
+    stale_items = []
+    for item in items:
+        text_lower = item["text"].lower()
+        has_wall = any(wp in text_lower for wp in WALL_PHRASES)
+        has_x = _is_x_word(item["text"])
+        
+        if has_wall and has_x:
+            if stale:
+                stale_items.append(item)
                 
+    return stale_items
     flush_item()
     return items
     posts = pulse_data.get("x_posts") or []

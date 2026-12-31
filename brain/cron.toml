@@ -55,18 +55,10 @@ command = "bin/heartbeat"
 schedule = "15 */6 * * *"
 [jobs.wall-check]
 schedule = "15 */6 * * *"
-command = "bin/box wall-check"
 [jobs.wall-check]
 schedule = "15 */6 * * *"
 command = "bin/box wall-check"
 catch_up_hours = 3
-# moltbook-follow, moltbook-curate) catch up
-# instead. The posts do not: X is at most three original posts a day five hours
-# apart, and a post hours late is the wrong post, so the X slots (the studio),
-# brief and peer-quote (and the Moltbook posts) keep waiting for their next slot. A playbook never
-# catches up in the quiet hours, and bin/act's max_per_day still holds.
-#
-# A slot lost to the model provider is another matter: on 2026-11-14 a 402
 # from the provider failed every draft from 06:10 to 09:15 UTC, the noon post
 # among them. The Moltbook evening audit says something that is still true
 # hours later, so it makes up such a slot once the provider answers
