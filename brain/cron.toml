@@ -53,12 +53,10 @@ command = "bin/heartbeat"
 
 [jobs.wall-check]
 schedule = "15 */6 * * *"
-command = "bin/box tools/wall-check/run.py"
+[jobs.wall-check]
+schedule = "15 */6 * * *"
+command = "bin/box wall-check"
 catch_up_hours = 3
-
-# Every job below runs a playbook in brain/playbooks/ through bin/act, in
-# India time. DRY_RUN in secrets/teeny.env still decides whether anything
-# reaches X or Moltbook.
 #
 # The box is redeployed several times a day, and a restart that cuts off a run
 # (or comes while a slot passes) used to drop that slot until the next one: on

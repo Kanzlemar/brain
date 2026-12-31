@@ -52,19 +52,41 @@ def parse_memory(memory_text: str) -> list[dict]:
     lines = memory_text.splitlines()
     items = []
     current_section = None
+    current_item_lines = []
+    current_item_text = ""
     
+    def flush_item():
+        nonlocal current_item_lines, current_item_text
+        if current_item_text:
+            full_text = " ".join(current_item_lines)
+            if "**" in full_text and "m" in full_text:
+                items.append({"line": current_item_lines[0], "text": full_text})
+        current_item_lines = []
+        current_item_text = ""
+
     for line in lines:
         stripped = line.strip()
         if stripped.startswith("#"):
+            flush_item()
             current_section = stripped.lstrip("# ").strip().lower()
             continue
             
-        if not any(sec in current_section for sec in OPEN_SECTIONS):
+        if current_section is None or not any(sec in current_section for sec in OPEN_SECTIONS):
             continue
             
-        if "**" in line and "m" in line:
-            items.append({"line": line, "text": stripped})
-            
+        if stripped.startswith("-") or stripped.startswith("*") or re.match(r'^\d+\.', stripped):
+            flush_item()
+            current_item_lines = [line]
+            current_item_text = stripped
+        elif current_item_lines and (line.startswith(" ") or line.startswith("\t")):
+            current_item_lines.append(line)
+            current_item_text += " " + stripped
+        else:
+            flush_item()
+            if "**" in line and "m" in line:
+                items.append({"line": line, "text": stripped})
+                
+    flush_item()
     return items
 
 
