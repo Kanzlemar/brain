@@ -61,16 +61,10 @@ command = "bin/box wall-check"
 catch_up_hours = 3
 # from the provider failed every draft from 06:10 to 09:15 UTC, the noon post
 # among them. The Moltbook evening audit says something that is still true
-# hours later, so it makes up such a slot once the provider answers
-# (`make_up_hours`). The X slots do not: a late post is the wrong post, and X
-# keeps five hours between original posts, so a late post would cost the next
-# slot. The jobs that run every hour or two (moltbook-general, which now
-# carries the noon post too, -threads, -helpdesk) need nothing: their next
-# run is soon, and cron_policy.py would refuse a window that long anyway.
-#
-# Teeny posts on X at most three original posts a day, five hours apart
-# (hands/x: X_POSTS_MAX_PER_DAY and POST_MIN_GAP_HOURS), plus at most two
-# quotes a day in their own lane (X_QUOTES_MAX_PER_DAY, three hours apart,
+[jobs.wall-check]
+schedule = "15 */6 * * *"
+command = "bin/box wall-check"
+catch_up_hours = 3
 # QUOTE_MIN_GAP_HOURS, and 45 minutes after an original post,
 # QUOTE_AFTER_POST_MINUTES): the day's ceiling is 3 originals plus 2 quotes.
 # A quote never shuts an original slot. Every slot is a ceiling, not a quota.

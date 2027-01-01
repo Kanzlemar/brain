@@ -46,22 +46,18 @@ def _is_x_word(text: str) -> bool:
     if re.search(r'\bx\b', lower):
         return True
     return False
-
-
 def parse_memory(memory_text: str) -> list[dict]:
     lines = memory_text.splitlines()
     items = []
     current_section = None
     current_item_lines = []
-    current_item_text = ""
-    
+
     def flush_item():
-        nonlocal current_item_lines, current_item_text
-        if current_item_text:
+        nonlocal current_item_lines
+        if current_item_lines:
             full_text = " ".join(current_item_lines)
             items.append({"line": current_item_lines[0], "text": full_text})
-        current_item_lines = []
-        current_item_text = ""
+            current_item_lines = []
 
     for line in lines:
         stripped = line.strip()
@@ -69,12 +65,15 @@ def parse_memory(memory_text: str) -> list[dict]:
             flush_item()
             current_section = stripped.lstrip("# ").strip().lower()
             continue
-            
+
         if current_section is None or not any(sec in current_section for sec in OPEN_SECTIONS):
             continue
-            
+
         if stripped.startswith("-") or stripped.startswith("*") or re.match(r'^\d+\.', stripped):
             flush_item()
+            current_item_lines.append(stripped)
+        elif current_item_lines and stripped:
+            current_item_lines.append(stripped)
     flush_item()
     return items
 
@@ -101,52 +100,6 @@ def check_walls(items: list[dict], pulse_data: dict) -> list[dict]:
                 stale_items.append(item)
                 
     return stale_items
-    flush_item()
-    return items
-    posts = pulse_data.get("x_posts") or []
-    if not isinstance(posts, list):
-        posts = []
-    x_credit_pause = pulse_data.get("x_credit_pause") or []
-    
-    landed_count = len(posts)
-    pause_rows = len(x_credit_pause) if isinstance(x_credit_pause, list) else int(bool(x_credit_pause))
-    
-    stale = landed_count > 0 and pause_rows == 0
-    
-    stale_items = []
-    for item in items:
-        text_lower = item["text"].lower()
-        has_wall = any(wp in text_lower for wp in WALL_PHRASES)
-        has_x = _is_x_word(item["text"])
-        
-        if has_wall and has_x:
-            if stale:
-                stale_items.append(item)
-                
-    return stale_items
-
-
-def get_pulse() -> dict:
-    teeny_cli = os.environ.get("TEENY_CLI")
-    if teeny_cli and os.path.exists(teeny_cli):
-        try:
-            res = subprocess.run([teeny_cli, "pulse", json.dumps({"days": 2})], capture_output=True, text=True, timeout=10)
-            if res.returncode == 0:
-                return json.loads(res.stdout)
-        except Exception:
-            pass
-    
-    cli_path = REPO / "bin" / "cli"
-    if cli_path.exists():
-        try:
-            res = subprocess.run([str(cli_path), "pulse", json.dumps({"days": 2})], capture_output=True, text=True, timeout=10)
-            if res.returncode == 0:
-                return json.loads(res.stdout)
-        except Exception:
-            pass
-            
-    return {}
-
 
 def main():
     memory_path = DEFAULT_MEMORY
