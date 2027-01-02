@@ -73,7 +73,7 @@ def parse_memory(memory_text: str) -> list[dict]:
             flush_item()
             current_item_lines.append(stripped)
         elif current_item_lines and stripped:
-            current_item_lines.append(stripped)
+            current_item_lines.append(stripped.strip())
     flush_item()
     return items
 
@@ -140,6 +140,7 @@ def main():
         "stale": len(stale_walls) > 0,
         "items": stale_walls,
         "landed_48h": landed_count,
+        "stale_count": len(stale_walls),
     }
     
     try:

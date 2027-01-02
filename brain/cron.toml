@@ -47,32 +47,10 @@
 # the mind's own base wake (twice a day) use 74 of them.
 
 # Proves cron fires in this checkout.
-[jobs.heartbeat]
-schedule = "*/5 * * * *"
-command = "bin/heartbeat"
-
-[jobs.wall-check]
-schedule = "15 */6 * * *"
-[jobs.wall-check]
-schedule = "15 */6 * * *"
 [jobs.wall-check]
 schedule = "15 */6 * * *"
 command = "bin/box wall-check"
 catch_up_hours = 3
-# from the provider failed every draft from 06:10 to 09:15 UTC, the noon post
-# among them. The Moltbook evening audit says something that is still true
-[jobs.wall-check]
-schedule = "15 */6 * * *"
-command = "bin/box wall-check"
-catch_up_hours = 3
-# QUOTE_MIN_GAP_HOURS, and 45 minutes after an original post,
-# QUOTE_AFTER_POST_MINUTES): the day's ceiling is 3 originals plus 2 quotes.
-# A quote never shuts an original slot. Every slot is a ceiling, not a quota.
-# Since the studio cutover the studio owns every original post (docs/architecture.md, "The studio"): one `bin/studio` run a slot, at 04:30
-# (the US afternoon), 15:00 (Europe and India) and 23:00 IST (the US morning),
-# each at least five hours from the next. Three a day since 2026-11-23 (the
-# operator: "thrice a day and not four"); the 09:30 slot, 04:00 UTC, was the
-# one nobody was awake for. A run pitches from what really happened, drafts the best
 # pitches, has an editor pick one or none, and puts the pick through the truth
 # judge, the cold reader and the guard before hands/x; an empty slot is a
 # normal outcome. Since 2026-11-23 every slot is a quote of a trending X post
